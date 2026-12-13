@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>부산 판매점 실적 관리표 (가상 데이터)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--sub:#666;--line:#e6e6e6;--bg:#f9f9f9;--red:#dc000c;--soft:#fff1f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#fff;word-break:keep-all}
+header{border-top:6px solid var(--red);padding:22px 32px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end}
+header h1{margin:0;font-size:26px;font-weight:900}
+header h1 b{color:var(--red)}
+header span{font-size:13px;color:var(--sub);text-align:right;line-height:1.6}
+.virt{color:var(--red);border:1px solid var(--red);padding:1px 8px;font-weight:700;font-size:13px}
+main{padding:20px 32px 40px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kpi div{border:1px solid var(--line);padding:14px 16px}
+.kpi b{display:block;font-size:30px;font-weight:900}
+.kpi small{font-size:13px;color:var(--sub)}
+.kpi .r b{color:var(--red)}
+.wrap{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+th{background:var(--bg);font-size:13px;position:sticky;top:0;cursor:pointer}
+td.l,th.l{text-align:left}
+td[contenteditable]{background:#fffdf2;outline:none}
+td[contenteditable]:focus{background:#fff4c2}
+.bar{display:inline-block;height:8px;background:#ddd;width:60px;vertical-align:middle;margin-left:6px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.bar i.lo{background:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid}
+.t1{color:#fff;background:var(--red);border-color:var(--red)}
+.t2{color:var(--red);border-color:var(--red)}
+.t3{color:var(--ink);border-color:var(--ink)}
+.t4{color:#999;border-color:#ccc}
+aside .box{border:1px solid var(--line);padding:16px;margin-bottom:14px}
+aside h3{margin:0 0 10px;font-size:16px}
+aside p,aside li{font-size:13px;line-height:1.7;margin:0;color:#333}
+aside ul{padding-left:16px;margin:0}
+.filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.filter button{border:1px solid var(--line);background:#fff;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.filter button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gu td{font-size:13px;padding:5px 6px}
+</style></head><body>
+<header>
+  <h1>부산 판매점 <b>실적 관리표</b> <span class="virt">가상 데이터</span></h1>
+  <span>판매점 34곳 · 구 = kr.canon 매장안내 실제 위치 · 판매점 이름 · 숫자는 가상<br>노란 칸은 직접 고쳐 넣으면 바로 다시 계산</span>
+</header>
+<main>
+  <div class="kpi" id="kpi"></div>
+  <div class="wrap">
+    <div>
+      <div class="filter" id="filter"></div>
+      <table id="t"><thead><tr>
+        <th class="l" data-k="id">판매점</th><th class="l" data-k="gu">구</th>
+        <th data-k="tgt">월 목표(대)</th><th data-k="sale">판매(대)</th><th data-k="rate">달성률</th>
+        <th data-k="newp">신제품(대)</th><th data-k="share">신제품 비중</th>
+        <th data-k="rent">관리 렌탈(대)</th><th data-k="inq">미결 문의</th><th data-k="demo">데모 요청</th><th class="l" data-k="act">이번 달 지원</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <aside>
+      <div class="box"><h3>지원 구분 기준</h3>
+        <ul>
+          <li><span class="tag t1">동행 영업</span> 달성률 70% 미만 + 미결 문의 5건 이상 → 수요는 있는데 계약을 못 닫음 → 지사 담당이 같이 방문</li>
+          <li><span class="tag t2">판촉 지원</span> 달성률 70% 미만 + 문의 적음 → 데모 · 교체 판촉 행사</li>
+          <li><span class="tag t3">신제품 교육</span> 달성은 했지만 신제품 비중 40% 미만 → imageFORCE 선택표 교육</li>
+          <li><span class="tag t4">유지</span> 그 밖 → 월 1회 점검</li>
+        </ul></div>
+      <div class="box"><h3>구별 합계</h3><table class="gu" id="gu"></table></div>
+      <div class="box"><h3>쓰는 순서</h3>
+        <p>① 월초 판매점별 목표 입력 → ② 주 1회 판매 · 문의 갱신 → ③ '이번 달 지원' 순서대로 방문 일정 → ④ 월말 달성률 · 신제품 비중 보고</p></div>
+    </aside>
+  </div>
+</main>
+<script>const DATA=[{"id": "판매점 A01", "gu": "사상구", "tgt": 6, "sale": 8, "newp": 3, "rent": 64, "inq": 1, "demo": 0}, {"id": "판매점 A02", "gu": "연제구", "tgt": 6, "sale": 6, "newp": 5, "rent": 149, "inq": 0, "demo": 0}, {"id": "판매점 A03", "gu": "동래구", "tgt": 8, "sale": 6, "newp": 2, "rent": 257, "inq": 0, "demo": 0}, {"id": "판매점 A04", "gu": "부산진구", "tgt": 5, "sale": 5, "newp": 3, "rent": 71, "inq": 9, "demo": 3}, {"id": "판매점 A05", "gu": "해운대구", "tgt": 4, "sale": 5, "newp": 1, "rent": 108, "inq": 4, "demo": 3}, {"id": "판매점 A06", "gu": "중구", "tgt": 5, "sale": 4, "newp": 2, "rent": 132, "inq": 1, "demo": 1}, {"id": "판매점 A07", "gu": "해운대구", "tgt": 6, "sale": 3, "newp": 2, "rent": 70, "inq": 9, "demo": 1}, {"id": "판매점 A08", "gu": "기장군", "tgt": 8, "sale": 8, "newp": 4, "rent": 200, "inq": 7, "demo": 3}, {"id": "판매점 A09", "gu": "연제구", "tgt": 6, "sale": 4, "newp": 3, "rent": 164, "inq": 1, "demo": 2}, {"id": "판매점 A10", "gu": "남구", "tgt": 10, "sale": 8, "newp": 3, "rent": 269, "inq": 4, "demo": 0}, {"id": "판매점 B01", "gu": "부산진구", "tgt": 4, "sale": 3, "newp": 1, "rent": 215, "inq": 2, "demo": 3}, {"id": "판매점 B02", "gu": "부산진구", "tgt": 8, "sale": 3, "newp": 2, "rent": 200, "inq": 5, "demo": 2}, {"id": "판매점 B03", "gu": "부산진구", "tgt": 10, "sale": 8, "newp": 6, "rent": 75, "inq": 1, "demo": 2}, {"id": "판매점 B04", "gu": "사상구", "tgt": 8, "sale": 8, "newp": 1, "rent": 198, "inq": 9, "demo": 3}, {"id": "판매점 B05", "gu": "동래구", "tgt": 6, "sale": 6, "newp": 5, "rent": 217, "inq": 0, "demo": 3}, {"id": "판매점 B06", "gu": "기장군", "tgt": 6, "sale": 3, "newp": 1, "rent": 70, "inq": 3, "demo": 2}, {"id": "판매점 B07", "gu": "금정구", "tgt": 5, "sale": 5, "newp": 2, "rent": 294, "inq": 1, "demo": 1}, {"id": "판매점 B08", "gu": "해운대구", "tgt": 8, "sale": 6, "newp": 2, "rent": 110, "inq": 6, "demo": 2}, {"id": "판매점 B09", "gu": "중구", "tgt": 12, "sale": 9, "newp": 3, "rent": 234, "inq": 3, "demo": 1}, {"id": "판매점 B10", "gu": "사상구", "tgt": 4, "sale": 2, "newp": 1, "rent": 159, "inq": 0, "demo": 3}, {"id": "판매점 C01", "gu": "동래구", "tgt": 10, "sale": 5, "newp": 2, "rent": 114, "inq": 6, "demo": 2}, {"id": "판매점 C02", "gu": "수영구", "tgt": 10, "sale": 9, "newp": 8, "rent": 303, "inq": 9, "demo": 0}, {"id": "판매점 C03", "gu": "부산진구", "tgt": 8, "sale": 10, "newp": 7, "rent": 240, "inq": 6, "demo": 3}, {"id": "판매점 C04", "gu": "연제구", "tgt": 8, "sale": 4, "newp": 2, "rent": 71, "inq": 3, "demo": 0}, {"id": "판매점 C05", "gu": "수영구", "tgt": 5, "sale": 4, "newp": 1, "rent": 66, "inq": 1, "demo": 0}, {"id": "판매점 C06", "gu": "중구", "tgt": 10, "sale": 5, "newp": 1, "rent": 226, "inq": 9, "demo": 0}, {"id": "판매점 C07", "gu": "남구", "tgt": 4, "sale": 5, "newp": 3, "rent": 116, "inq": 4, "demo": 2}, {"id": "판매점 C08", "gu": "동래구", "tgt": 10, "sale": 7, "newp": 1, "rent": 289, "inq": 7, "demo": 3}, {"id": "판매점 C09", "gu": "사하구", "tgt": 8, "sale": 5, "newp": 1, "rent": 215, "inq": 4, "demo": 3}, {"id": "판매점 C10", "gu": "부산진구", "tgt": 12, "sale": 6, "newp": 1, "rent": 310, "inq": 5, "demo": 1}, {"id": "판매점 D01", "gu": "동래구", "tgt": 12, "sale": 11, "newp": 1, "rent": 310, "inq": 4, "demo": 0}, {"id": "판매점 D02", "gu": "남구", "tgt": 12, "sale": 14, "newp": 7, "rent": 125, "inq": 5, "demo": 1}, {"id": "판매점 D03", "gu": "부산진구", "tgt": 10, "sale": 9, "newp": 5, "rent": 154, "inq": 9, "demo": 1}, {"id": "판매점 D04", "gu": "부산진구", "tgt": 5, "sale": 6, "newp": 4, "rent": 156, "inq": 3, "demo": 3}];</script>
+<script>
+let rows=[];let sortK='act',filt='전체';
+const ORDER={'동행 영업':0,'판촉 지원':1,'신제품 교육':2,'유지':3};
+const CLS={'동행 영업':'t1','판촉 지원':'t2','신제품 교육':'t3','유지':'t4'};
+function calc(r){r.rate=r.tgt?r.sale/r.tgt:0;r.share=r.sale?r.newp/r.sale:0;
+  r.act=r.rate<.7?(r.inq>=5?'동행 영업':'판촉 지원'):(r.share<.4?'신제품 교육':'유지');return r}
+const pct=v=>Math.round(v*100)+'%';
+function render(){
+  rows.forEach(calc);
+  const view=rows.filter(r=>filt==='전체'||r.act===filt).sort((a,b)=>sortK==='act'?(ORDER[a.act]-ORDER[b.act]||a.rate-b.rate):(typeof a[sortK]==='string'?a[sortK].localeCompare(b[sortK]):b[sortK]-a[sortK]));
+  document.querySelector('#t tbody').innerHTML=view.map(r=>`<tr data-id="${r.id}">
+   <td class="l"><b>${r.id}</b></td><td class="l">${r.gu}</td>
+   <td contenteditable data-f="tgt">${r.tgt}</td><td contenteditable data-f="sale">${r.sale}</td>
+   <td>${pct(r.rate)}<span class="bar"><i class="${r.rate<.7?'lo':''}" style="width:${Math.min(100,r.rate*100)}%"></i></span></td>
+   <td contenteditable data-f="newp">${r.newp}</td><td>${pct(r.share)}</td>
+   <td contenteditable data-f="rent">${r.rent}</td><td contenteditable data-f="inq">${r.inq}</td><td contenteditable data-f="demo">${r.demo}</td>
+   <td class="l"><span class="tag ${CLS[r.act]}">${r.act}</span></td></tr>`).join('');
+  const T=k=>rows.reduce((s,r)=>s+r[k],0);const tg=T('tgt'),sl=T('sale'),np=T('newp');
+  const cnt=k=>rows.filter(r=>r.act===k).length;
+  document.getElementById('kpi').innerHTML=`<div><small>34곳 판매 / 목표</small><b>${sl} / ${tg}대</b></div><div class="${sl/tg<.9?'r':''}"><small>전체 달성률</small><b>${pct(sl/tg)}</b></div><div><small>신제품(imageFORCE) 비중</small><b>${pct(np/sl)}</b></div><div class="r"><small>동행 영업 필요</small><b>${cnt('동행 영업')}곳</b></div><div><small>판촉 · 교육 필요</small><b>${cnt('판촉 지원')+cnt('신제품 교육')}곳</b></div>`;
+  const g={};rows.forEach(r=>{g[r.gu]=g[r.gu]||{n:0,t:0,s:0};g[r.gu].n++;g[r.gu].t+=r.tgt;g[r.gu].s+=r.sale});
+  document.getElementById('gu').innerHTML='<tr><th class="l">구</th><th>곳</th><th>판매/목표</th><th>달성</th></tr>'+Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td class="l">${k}</td><td>${v.n}</td><td>${v.s}/${v.t}</td><td>${pct(v.s/v.t)}</td></tr>`).join('')+'<tr><td class="l" style="color:var(--red)">강서 · 북 · 서 · 동 · 영도</td><td style="color:var(--red)">0</td><td colspan="2" style="color:var(--red);text-align:left">신규 판매점 후보 지역</td></tr>';
+  document.getElementById('filter').innerHTML=['전체','동행 영업','판촉 지원','신제품 교육','유지'].map(k=>`<button class="${k===filt?'on':''}" data-k="${k}">${k}${k==='전체'?'':' '+cnt(k)}</button>`).join('');
+}
+document.addEventListener('input',e=>{const td=e.target.closest('td[data-f]');if(!td)return;const r=rows.find(x=>x.id===td.parentNode.dataset.id);r[td.dataset.f]=+td.textContent.replace(/[^0-9]/g,'')||0;});
+document.addEventListener('focusout',e=>{if(e.target.closest('td[data-f]'))render()});
+document.addEventListener('click',e=>{const b=e.target.closest('.filter button');if(b){filt=b.dataset.k;render()}const th=e.target.closest('th[data-k]');if(th){sortK=th.dataset.k;render()}});
+rows=DATA;render();
+</script>
+</body></html>

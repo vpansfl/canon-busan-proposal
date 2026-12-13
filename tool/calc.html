@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부산 기업·관공서 복합기 선정·총비용 계산 도구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111;--sub:#666;--line:#e6e6e6;--bg:#f9f9f9;--red:#dc000c;--soft:#fff3f3}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Noto Sans KR',Roboto,Arial,sans-serif;color:var(--ink);background:#fff;word-break:keep-all;line-height:1.55}
+  header{border-bottom:3px solid var(--red);padding:22px 32px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em}
+  header h1 em{font-style:normal;color:var(--red)}
+  header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+  .tag{font-size:12px;border:1px solid var(--red);color:var(--red);padding:3px 8px;font-weight:700}
+  main{display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 90px)}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  aside{background:var(--bg);border-right:1px solid var(--line);padding:24px 28px}
+  aside h2,section h2{font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .step{display:inline-flex;width:24px;height:24px;background:var(--ink);color:#fff;font-size:13px;align-items:center;justify-content:center;font-weight:700}
+  label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+  label small{font-weight:400;color:var(--sub)}
+  input[type=number],input[type=text],select{width:100%;padding:9px 10px;border:1px solid #ccc;font:inherit;font-size:15px;background:#fff;border-radius:0}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;border:1px solid #ccc;background:#fff}
+  .seg button{flex:1;border:0;background:#fff;padding:9px 4px;font:inherit;font-size:14px;cursor:pointer;border-right:1px solid #ccc}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--ink);color:#fff;font-weight:700}
+  .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;font-weight:500}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .presets button{border:1px solid #bbb;background:#fff;font:inherit;font-size:12px;padding:5px 8px;cursor:pointer}
+  .presets button:hover{border-color:var(--red);color:var(--red)}
+  .note{font-size:12px;color:var(--sub);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+  .content{padding:24px 32px 48px;display:flex;flex-direction:column;gap:28px}
+  section{border:1px solid var(--line);padding:22px 24px}
+  .pick{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+  @media(max-width:1100px){.pick{grid-template-columns:1fr}}
+  .model{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+  .model span{color:var(--red)}
+  .sub{color:var(--sub);font-size:14px;margin-top:4px}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:16px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+  .specs div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 12px}
+  .specs b{display:block;font-size:20px}
+  .specs i{font-style:normal;font-size:12px;color:var(--sub)}
+  ol.why{margin:0;padding:0;list-style:none;counter-reset:w}
+  ol.why li{counter-increment:w;padding:9px 0 9px 34px;border-bottom:1px dashed var(--line);position:relative;font-size:14px}
+  ol.why li:before{content:counter(w);position:absolute;left:0;top:9px;width:22px;height:22px;background:var(--soft);color:var(--red);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  ol.why li b{color:var(--ink)}
+  .cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .card{border:1px solid var(--line);padding:16px 18px;position:relative}
+  .card.best{border:2px solid var(--red)}
+  .card.best:after{content:'추천';position:absolute;top:-1px;right:-1px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 8px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card .big{font-size:28px;font-weight:900;margin:6px 0 2px}
+  .card .big small{font-size:14px;font-weight:500}
+  .card ul{margin:8px 0 0;padding-left:16px;font-size:13px;color:#333}
+  .card.na{background:var(--bg);color:#888}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{background:var(--bg);font-size:13px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.canon td{background:var(--soft);font-weight:700}
+  .bar{height:8px;background:#ddd;position:relative}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:#999}
+  tr.canon .bar i{background:var(--red)}
+  .proposal{background:var(--bg);padding:16px 18px;font-size:14px;white-space:pre-line;border-left:4px solid var(--red)}
+  .src{font-size:12px;color:var(--sub);margin-top:10px}
+  .src a{color:var(--sub)}
+  .warn{color:var(--red);font-weight:700}
+  button.copy{margin-top:10px;border:1px solid var(--ink);background:#fff;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>부산 기업·관공서 <em>복합기 선정 · 총비용</em> 계산 도구</h1>
+    <p>고객 사무실 조건 입력 → imageFORCE 신제품 중 맞는 모델 · 구매/렌탈 총비용 · 같은 급 경쟁 제품 가격 비교</p>
+  </div>
+  <span class="tag">고객 사례는 가상 · 가격은 2026-12-04 공개 자료</span>
+</header>
+<main>
+<aside>
+  <h2><span class="step">1</span>고객 환경 진단</h2>
+  <label>고객 예시 불러오기 <small>(가상)</small></label>
+  <div class="presets" id="presets"></div>
+  <label for="cname">고객명</label>
+  <input id="cname" type="text">
+  <label>고객 유형</label>
+  <div class="seg" id="ctype"><button data-v="기업">기업</button><button data-v="관공서">관공서</button><button data-v="판매점 고객">판매점 고객</button></div>
+  <label for="people">사용 인원 <small>(명)</small></label>
+  <input id="people" type="number" min="1" step="1">
+  <div class="row2">
+    <div><label for="bw">월 흑백 출력 <small>(장)</small></label><input id="bw" type="number" min="0" step="100"></div>
+    <div><label for="cl">월 컬러 출력 <small>(장)</small></label><input id="cl" type="number" min="0" step="50"></div>
+  </div>
+  <label for="scan">월 스캔 <small>(장)</small></label>
+  <input id="scan" type="number" min="0" step="100">
+  <label>계약 기간</label>
+  <div class="seg" id="term"><button data-v="36">3년</button><button data-v="60">5년</button></div>
+  <label class="chk"><input id="sec" type="checkbox"> 인증 출력 · 문서 보안 필요 (개인정보 · 민원 서류)</label>
+  <label>구매 시 유지보수 장당 요금 <small>(가정 · 바꿔 보기)</small></label>
+  <div class="row2">
+    <div><input id="mbw" type="number" min="0" step="1" value="10" title="흑백 원/장"><small style="font-size:12px;color:#666">흑백 원/장</small></div>
+    <div><input id="mcl" type="number" min="0" step="5" value="100" title="컬러 원/장"><small style="font-size:12px;color:#666">컬러 원/장</small></div>
+  </div>
+  <div class="note">
+    선정 기준(속도 · 급지 · 스캔)은 이 도구의 가정입니다. 실제 제안 때는 현장 방문으로 기존 장비 카운터 · 출력 시간대 · 설치 공간을 확인합니다.
+  </div>
+</aside>
+<div class="content">
+  <section>
+    <h2><span class="step">2</span>장비 선정</h2>
+    <div class="pick">
+      <div>
+        <div class="model" id="mname"></div>
+        <div class="sub" id="msub"></div>
+        <div class="specs" id="mspecs"></div>
+        <div class="src">사양 출처: kr.canon 제품사양 탭 (2026년 10월 출시 imageFORCE 13종 수집)</div>
+      </div>
+      <div>
+        <ol class="why" id="why"></ol>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2><span class="step">3</span>거래 조건 · 총비용 (<span id="termtxt"></span>)</h2>
+    <div class="cost" id="cost"></div>
+    <div class="src" id="costsrc"></div>
+  </section>
+  <section>
+    <h2><span class="step">4</span>같은 급 경쟁 제품 가격 비교 <small style="font-weight:400;color:#666;font-size:13px">나라장터 쇼핑몰 다수공급자계약 단가</small></h2>
+    <table id="comp"></table>
+    <div class="src">출처: 나라장터 쇼핑몰 '전자복사기' 검색 104건 중 본체 98건 (2026-12-04). imageFORCE 신제품은 아직 미등록이라 캐논은 같은 급 직전 모델 단가로 비교.</div>
+  </section>
+  <section>
+    <h2><span class="step">5</span>제안 요약</h2>
+    <div class="proposal" id="prop"></div>
+    <button class="copy" id="copy">요약 복사</button>
+  </section>
+</div>
+</main>
+<script>
+const CANON = {"source": "https://kr.canon 제품사양 탭 (/product/content/02/form.tab?productCd=…), 2026-12-04 수집", "models": [{"model": "imageFORCE C3022", "code": "NPAB7697", "type": "컬러", "ppm": 22, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 2300, "ram_gb": 3, "ssd": "옵션 256GB", "first_copy_bw": 7.0, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 80, "release": "2026-10"}, {"model": "imageFORCE C3026", "code": "NPAB7696", "type": "컬러", "ppm": 26, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 2300, "ram_gb": 3, "ssd": "옵션 256GB", "first_copy_bw": 7.0, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 80, "release": "2026-10"}, {"model": "imageFORCE C3122", "code": "NPAB7692", "type": "컬러", "ppm": 22, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 6.1, "energy": "1등급", "warranty": "1년·6만매", "weight_kg": 83, "release": "2026-10"}, {"model": "imageFORCE C3126", "code": "NPAB7691", "type": "컬러", "ppm": 26, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 6.1, "energy": "1등급", "warranty": "1년·6만매", "weight_kg": 83, "release": "2026-10"}, {"model": "imageFORCE C3130", "code": "NPAB7690", "type": "컬러", "ppm": 30, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 6.1, "energy": "1등급", "warranty": "1년·6만매", "weight_kg": 83, "release": "2026-10"}, {"model": "imageFORCE C3135", "code": "NPAB7689", "type": "컬러", "ppm": 35, "scan_simplex": 135, "scan_duplex": 270, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 5.5, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 90, "release": "2026-10"}, {"model": "imageFORCE 4025", "code": "NPAB7701", "type": "흑백", "ppm": 25, "scan_simplex": 35, "scan_duplex": 70, "paper_max": 2300, "ram_gb": 3, "ssd": "옵션 256GB", "first_copy_bw": 7.0, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 70, "release": "2026-10"}, {"model": "imageFORCE 4030", "code": "NPAB7700", "type": "흑백", "ppm": 30, "scan_simplex": 35, "scan_duplex": 70, "paper_max": 2300, "ram_gb": 3, "ssd": "옵션 256GB", "first_copy_bw": 7.0, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 70, "release": "2026-10"}, {"model": "imageFORCE 4035", "code": "NPAB7699", "type": "흑백", "ppm": 35, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 2300, "ram_gb": 3, "ssd": "옵션 256GB", "first_copy_bw": 6.4, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 70, "release": "2026-10"}, {"model": "imageFORCE 4045", "code": "NPAB7698", "type": "흑백", "ppm": 45, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 2300, "ram_gb": 3, "ssd": "옵션 256GB", "first_copy_bw": 5.3, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 70, "release": "2026-10"}, {"model": "imageFORCE 4125", "code": "NPAB7695", "type": "흑백", "ppm": 25, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 6.1, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 72, "release": "2026-10"}, {"model": "imageFORCE 4135", "code": "NPAB7694", "type": "흑백", "ppm": 35, "scan_simplex": 80, "scan_duplex": 120, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 5.5, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 72, "release": "2026-10"}, {"model": "imageFORCE 4145", "code": "NPAB7693", "type": "흑백", "ppm": 45, "scan_simplex": 135, "scan_duplex": 270, "paper_max": 6350, "ram_gb": 5, "ssd": "기본 256GB", "first_copy_bw": 4.6, "energy": "2등급", "warranty": "1년·6만매", "weight_kg": 80, "release": "2026-10", "note": "스캔 135/270은 DADF-E1 장착 시, F1은 80/120"}], "common": "전 모델 SRA3 · 52-300gsm · 최대 4800x2400dpi · 출력/복사/스캔/SEND 기본, FAX 옵션", "note": "13종 확인(홈페이지 NEW 표기 2026-10 출시). 보도자료 제목은 15종 — 나머지 2종 미확인"};
+const G2B = [{"brand": "신도리코", "model": "MF2087", "type": "흑백", "ppm": 26, "price": 1980000}, {"brand": "Ricoh", "model": "IM 2509J", "type": "흑백", "ppm": 25, "price": 2442000}, {"brand": "신도리코", "model": "N506", "type": "흑백", "ppm": 28, "price": 2475000}, {"brand": "Fujifilm", "model": "Apeos 2561 GK", "type": "흑백", "ppm": 25, "price": 2486000}, {"brand": "Fujifilm", "model": "Apeos 2560 GK", "type": "흑백", "ppm": 25, "price": 2486000}, {"brand": "Kyocera", "model": "ECOSYS M4125idnG", "type": "흑백", "ppm": 25, "price": 2552000}, {"brand": "Kyocera", "model": "ECOSYS M4132idnG", "type": "흑백", "ppm": 32, "price": 2750000}, {"brand": "Ricoh", "model": "IM 3009J", "type": "흑백", "ppm": 30, "price": 2761000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX 49925KG", "type": "흑백", "ppm": 25, "price": 2915000}, {"brand": "Kyocera", "model": "ECOSYS M8124cidnG", "type": "컬러", "ppm": 24, "price": 2970000}, {"brand": "삼성전자", "model": "SL-G306K", "type": "흑백", "ppm": 30, "price": 2970000}, {"brand": "Konica Minolta", "model": "bizhub 301i", "type": "흑백", "ppm": 30, "price": 2981000}, {"brand": "Fujifilm", "model": "Apeos 3060 GK", "type": "흑백", "ppm": 30, "price": 2981000}, {"brand": "Fujifilm", "model": "Apeos C2061 GK", "type": "컬러", "ppm": 20, "price": 2981000}, {"brand": "Fujifilm", "model": "Apeos 3061 GK", "type": "흑백", "ppm": 30, "price": 2981000}, {"brand": "신도리코", "model": "MF3037", "type": "흑백", "ppm": 30, "price": 2981000}, {"brand": "Kyocera", "model": "TASKalfa M30032i", "type": "흑백", "ppm": 32, "price": 2981000}, {"brand": "Ricoh", "model": "IM 3509J", "type": "흑백", "ppm": 35, "price": 3289000}, {"brand": "삼성전자", "model": "SL-G356K", "type": "흑백", "ppm": 35, "price": 3300000}, {"brand": "신도리코", "model": "N507", "type": "흑백", "ppm": 36, "price": 3410000}, {"brand": "Fujifilm", "model": "Apeos 3560 GK", "type": "흑백", "ppm": 35, "price": 3476000}, {"brand": "Fujifilm", "model": "Apeos 3561 GK", "type": "흑백", "ppm": 35, "price": 3476000}, {"brand": "Kyocera", "model": "TASKalfa M30040i", "type": "흑백", "ppm": 40, "price": 3476000}, {"brand": "Konica Minolta", "model": "bizhub 361i", "type": "흑백", "ppm": 36, "price": 3476000}, {"brand": "Kyocera", "model": "ECOSYS M8130cidnG", "type": "컬러", "ppm": 30, "price": 3707000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX C39922KG", "type": "컬러", "ppm": 22, "price": 3740000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX 49935KG", "type": "흑백", "ppm": 35, "price": 3795000}, {"brand": "신도리코", "model": "MF4063", "type": "흑백", "ppm": 42, "price": 3960000}, {"brand": "Fujifilm", "model": "Apeos C2561 GK", "type": "컬러", "ppm": 25, "price": 3960000}, {"brand": "Fujifilm", "model": "Apeos 4570 GK", "type": "흑백", "ppm": 45, "price": 3982000}, {"brand": "삼성전자", "model": "SL-G256X", "type": "컬러", "ppm": 25, "price": 4070000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX C39926KG", "type": "컬러", "ppm": 26, "price": 4180000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX 49945KG", "type": "흑백", "ppm": 45, "price": 4345000}, {"brand": "신도리코", "model": "MF4123", "type": "흑백", "ppm": 48, "price": 4345000}, {"brand": "삼성전자", "model": "SL-G509K", "type": "흑백", "ppm": 50, "price": 4400000}, {"brand": "Ricoh", "model": "IM C2519J", "type": "컬러", "ppm": 25, "price": 4400000}, {"brand": "신도리코", "model": "CM2077", "type": "컬러", "ppm": 25, "price": 4466000}, {"brand": "Epson", "model": "AM-C400", "type": "컬러", "ppm": 40, "price": 4466000}, {"brand": "Konica Minolta", "model": "bizhub C251i", "type": "컬러", "ppm": 25, "price": 4466000}, {"brand": "Kyocera", "model": "TASKalfa M30150i", "type": "흑백", "ppm": 50, "price": 4499000}, {"brand": "Kyocera", "model": "TASKalfa M30125ci", "type": "컬러", "ppm": 25, "price": 4686000}, {"brand": "Fujifilm", "model": "Apeos C3061 GK", "type": "컬러", "ppm": 30, "price": 4895000}, {"brand": "삼성전자", "model": "SL-G306X", "type": "컬러", "ppm": 30, "price": 5500000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX C39930KG", "type": "컬러", "ppm": 30, "price": 5610000}, {"brand": "Fujifilm", "model": "Apeos C2567 GK", "type": "컬러", "ppm": 25, "price": 5610000}, {"brand": "Fujifilm", "model": "Apeos 5570 GK", "type": "흑백", "ppm": 55, "price": 5940000}, {"brand": "신도리코", "model": "CM4095L", "type": "컬러", "ppm": 45, "price": 5940000}, {"brand": "Konica Minolta", "model": "bizhub 451i", "type": "흑백", "ppm": 45, "price": 5940000}, {"brand": "Konica Minolta", "model": "bizhub C301i", "type": "컬러", "ppm": 30, "price": 5962000}, {"brand": "Kyocera", "model": "TASKalfa M30135ci", "type": "컬러", "ppm": 35, "price": 6072000}, {"brand": "Canon", "model": "imageRUNNER ADVANCE DX C39935KG", "type": "컬러", "ppm": 35, "price": 6380000}, {"brand": "신도리코", "model": "CM3037", "type": "컬러", "ppm": 30, "price": 6380000}, {"brand": "Konica Minolta", "model": "bizhub 551i", "type": "흑백", "ppm": 55, "price": 6457000}, {"brand": "신도리코", "model": "MF5103", "type": "흑백", "ppm": 55, "price": 6490000}, {"brand": "Epson", "model": "AM-C4000", "type": "컬러", "ppm": 40, "price": 6490000}, {"brand": "HP", "model": "Color LaserJet Enterprise Flow MFP M776z", "type": "컬러", "ppm": 46, "price": 6500000}, {"brand": "Fujifilm", "model": "Apeos C3067 GK", "type": "컬러", "ppm": 30, "price": 6600000}, {"brand": "Canon", "model": "imageFORCE C51940KG", "type": "컬러", "ppm": 40, "price": 6600000}, {"brand": "삼성전자", "model": "SL-G409X", "type": "컬러", "ppm": 40, "price": 6600000}, {"brand": "Canon", "model": "imageFORCE 61955KG", "type": "흑백", "ppm": 55, "price": 6820000}, {"brand": "Ricoh", "model": "IM C3519J", "type": "컬러", "ppm": 35, "price": 6930000}, {"brand": "Canon", "model": "imageFORCE C31950KG", "type": "컬러", "ppm": 50, "price": 6985000}, {"brand": "Kyocera", "model": "TASKalfa M30140ci", "type": "컬러", "ppm": 40, "price": 7304000}, {"brand": "신도리코", "model": "CM3095", "type": "컬러", "ppm": 36, "price": 7370000}, {"brand": "Fujifilm", "model": "Apeos C3567 GK", "type": "컬러", "ppm": 35, "price": 7392000}, {"brand": "Konica Minolta", "model": "bizhub C361i", "type": "컬러", "ppm": 36, "price": 7920000}, {"brand": "Canon", "model": "imageFORCE C51950KG", "type": "컬러", "ppm": 50, "price": 8140000}, {"brand": "Canon", "model": "imageFORCE 61960KG", "type": "흑백", "ppm": 60, "price": 8140000}, {"brand": "신도리코", "model": "CM5105L", "type": "컬러", "ppm": 55, "price": 8250000}, {"brand": "Kyocera", "model": "TASKalfa M30150ci", "type": "컬러", "ppm": 50, "price": 8646000}, {"brand": "Fujifilm", "model": "Apeos C4571 GK", "type": "컬러", "ppm": 45, "price": 8800000}, {"brand": "삼성전자", "model": "SL-G509X", "type": "컬러", "ppm": 50, "price": 8800000}, {"brand": "신도리코", "model": "CM4097", "type": "컬러", "ppm": 45, "price": 8800000}, {"brand": "Epson", "model": "AM-C5000", "type": "컬러", "ppm": 50, "price": 8800000}, {"brand": "Ricoh", "model": "IM C6010", "type": "컬러", "ppm": 60, "price": 9700000}, {"brand": "Fujifilm", "model": "Apeos C5571 GK", "type": "컬러", "ppm": 55, "price": 9790000}, {"brand": "신도리코", "model": "CM5107", "type": "컬러", "ppm": 55, "price": 9900000}, {"brand": "신도리코", "model": "MF6113", "type": "흑백", "ppm": 65, "price": 9944000}, {"brand": "Konica Minolta", "model": "bizhub 651i", "type": "흑백", "ppm": 65, "price": 9944000}, {"brand": "Canon", "model": "imageFORCE 61970KG", "type": "흑백", "ppm": 70, "price": 11550000}, {"brand": "Konica Minolta", "model": "bizhub C451i", "type": "컬러", "ppm": 45, "price": 11935000}, {"brand": "Canon", "model": "imageFORCE C51960KG", "type": "컬러", "ppm": 60, "price": 12100000}, {"brand": "Epson", "model": "AM-C6000", "type": "컬러", "ppm": 60, "price": 12690000}, {"brand": "Konica Minolta", "model": "bizhub C551i", "type": "컬러", "ppm": 55, "price": 13750000}, {"brand": "Fujifilm", "model": "Apeos C6571 GK", "type": "컬러", "ppm": 65, "price": 13860000}, {"brand": "Canon", "model": "imageFORCE C51970KG", "type": "컬러", "ppm": 70, "price": 13860000}, {"brand": "신도리코", "model": "CM6107", "type": "컬러", "ppm": 65, "price": 14740000}, {"brand": "Fujifilm", "model": "Apeos 7580", "type": "흑백", "ppm": 75, "price": 14850000}, {"brand": "신도리코", "model": "MF7125", "type": "흑백", "ppm": 75, "price": 14850000}, {"brand": "Konica Minolta", "model": "bizhub 751i", "type": "흑백", "ppm": 75, "price": 14850000}, {"brand": "Canon", "model": "imageFORCE C71965KG", "type": "컬러", "ppm": 65, "price": 15400000}, {"brand": "신도리코", "model": "CM6109", "type": "컬러", "ppm": 65, "price": 15840000}, {"brand": "Fujifilm", "model": "Apeos C7071 GK", "type": "컬러", "ppm": 70, "price": 15895000}, {"brand": "Konica Minolta", "model": "bizhub C651i", "type": "컬러", "ppm": 65, "price": 16830000}, {"brand": "Fujifilm", "model": "Apeos C8180", "type": "컬러", "ppm": 81, "price": 16830000}, {"brand": "Canon", "model": "imageFORCE 8195", "type": "흑백", "ppm": 95, "price": 16940000}, {"brand": "Fujifilm", "model": "Revoria Press E1100 GK", "type": "흑백", "ppm": 100, "price": 17700000}, {"brand": "Epson", "model": "WF-C21000", "type": "컬러", "ppm": 100, "price": 17900000}];
+// 캐논 신제품의 조달 단가 대체값: 같은 급 직전 모델(나라장터 등록) 단가
+const PROXY = {
+  '컬러22':['imageRUNNER ADVANCE DX C39922KG',3740000],
+  '컬러26':['imageRUNNER ADVANCE DX C39926KG',4180000],
+  '컬러30':['imageRUNNER ADVANCE DX C39930KG',5610000],
+  '컬러35':['imageRUNNER ADVANCE DX C39935KG',6380000],
+  '흑백25':['imageRUNNER ADVANCE DX 49925KG',2915000],
+  '흑백30':['imageRUNNER ADVANCE DX 49935KG',3795000],
+  '흑백35':['imageRUNNER ADVANCE DX 49935KG',3795000],
+  '흑백45':['imageRUNNER ADVANCE DX 49945KG',4345000]
+};
+const RENT = {fee:60000, plans:[[2000,300],[1000,400]], overBw:10, overCl:100};
+const MAINT = {bw:10, cl:100}; // 구매 시 유지보수 장당 요금 (가정)
+const PRESETS = [
+  {n:'부산 ○○구청 민원과', t:'관공서', p:18, bw:6000, cl:400, s:2500, sec:true},
+  {n:'강서구 녹산산단 부품 제조사 사무동', t:'기업', p:35, bw:9000, cl:1500, s:4000, sec:false},
+  {n:'서면 세무회계 사무소', t:'판매점 고객', p:8, bw:2500, cl:150, s:3500, sec:true},
+  {n:'센텀 광고대행사', t:'기업', p:25, bw:1500, cl:2500, s:800, sec:false}
+];
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const man=n=>(Math.round(n/10000)).toLocaleString('ko-KR')+'만 원';
+let state={ctype:'관공서',term:60};
+
+function seg(id,key){ $(id).querySelectorAll('button').forEach(b=>{ b.onclick=()=>{state[key]=key==='term'?+b.dataset.v:b.dataset.v; paint(); calc();}; }); }
+function paint(){ ['ctype','term'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(state[id])===b.dataset.v))); }
+function load(p){ $('cname').value=p.n+' (가상)'; state.ctype=p.t; $('people').value=p.p; $('bw').value=p.bw; $('cl').value=p.cl; $('scan').value=p.s; $('sec').checked=p.sec; paint(); calc(); }
+
+function choose(bw,cl,scan,people){
+  const color = cl>0; const type=color?'컬러':'흑백'; const total=bw+cl; const why=[];
+  // 1. 속도
+  const steps = color?[22,26,30,35]:[25,30,35,45];
+  const lim=[2000,4000,7000,Infinity]; let lv=lim.findIndex(x=>total<=x);
+  if(people>40 && lv<3){lv++; why.push(['인원 '+people+'명','동시 사용이 많아 속도 한 단계 올림']);}
+  let ppm=steps[lv];
+  why.unshift([`월 ${total.toLocaleString()}장 출력`, `분당 ${ppm}장급 (기준: 2천 · 4천 · 7천장 단위로 한 단계씩)`]);
+  why.unshift([color?`컬러 월 ${cl.toLocaleString()}장`:'컬러 출력 없음', color?'컬러 복합기':'흑백 복합기로 장비비 절감']);
+  // 2. 스캔
+  let fastScan=false;
+  if(scan>3000){ fastScan=true; if(color){ppm=35;} else {ppm=45;} why.push([`월 스캔 ${scan.toLocaleString()}장`,'분당 135장(양면 270면) 고속 스캔 모델로 올림']); }
+  else why.push([`월 스캔 ${scan.toLocaleString()}장`,'기본 스캔 속도(분당 80장급)로 충분']);
+  // 3. 급지
+  const big = total>6000 || fastScan || (color && ppm>=30);
+  why.push([big?'급지 확장 필요':'급지 2,300매면 충분', big?'최대 6,350매까지 늘릴 수 있는 상위 시리즈':'보급형 시리즈(최대 2,300매)']);
+  // 모델 찾기
+  let cands = CANON.models.filter(m=>m.type===type && m.ppm===ppm);
+  let m = cands.find(x=> big? x.paper_max===6350 : x.paper_max===2300) || cands[0];
+  if(fastScan){ const f=CANON.models.find(x=>x.type===type && x.scan_simplex===135); if(f) m=f; }
+  return {m,why,type,total};
+}
+
+function calc(){
+  const bw=+$('bw').value||0, cl=+$('cl').value||0, scan=+$('scan').value||0, people=+$('people').value||1, N=state.term, sec=$('sec').checked;
+  const {m,why,type,total}=choose(bw,cl,scan,people);
+  if(sec) why.push(['인증 출력 · 문서 보안','imageFORCE AI 보안 추천 기본 + 카드 인증 솔루션(조달 단가 45만 원) 옵션']);
+  const [mn,ms]=m.model.split(' ');
+  $('mname').innerHTML=`imageFORCE <span>${m.model.replace('imageFORCE ','')}</span>`;
+  $('msub').textContent=`A3 ${m.type} 디지털복합기 · ${m.release} 출시 · 출력/복사/스캔/SEND 기본, 팩스 옵션`;
+  $('mspecs').innerHTML=[
+    [m.ppm+'ppm','출력 속도(A4)'],[m.scan_simplex+' / '+m.scan_duplex,'스캔 단면/양면 (ipm)'],[m.paper_max.toLocaleString()+'매','최대 급지'],
+    [m.first_copy_bw+'초','첫 장 복사(흑백)'],[m.ram_gb+'GB · '+m.ssd,'메모리 · 저장장치'],[m.energy,'에너지 효율']
+  ].map(([b,i])=>`<div><b>${b}</b><i>${i}</i></div>`).join('');
+  $('why').innerHTML=why.map(([a,b])=>`<li><b>${a}</b> → ${b}</li>`).join('');
+
+  // 비용
+  const key=type+m.ppm; const proxy=PROXY[key]||PROXY[type+(type==='컬러'?35:45)];
+  MAINT.bw=+$('mbw').value||0; MAINT.cl=+$('mcl').value||0;
+  const secCost= sec?450000:0;
+  const buy = proxy[1]+secCost + (bw*MAINT.bw + cl*MAINT.cl)*N;
+  let rent=null, plan=null;
+  if(type==='컬러'){
+    RENT.plans.forEach(([pb,pc])=>{ const mo=RENT.fee+Math.max(0,bw-pb)*RENT.overBw+Math.max(0,cl-pc)*RENT.overCl; if(rent===null||mo<rent){rent=mo;plan=[pb,pc];} });
+  }
+  const opts=[];
+  opts.push({k:state.ctype==='관공서'?'조달 구매(나라장터)':'구매 + 유지보수', tot:buy, mo:buy/N,
+    li:[`장비 ${won(proxy[1])} (직전 모델 ${proxy[0].replace('imageRUNNER ADVANCE','iR ADV')} 조달 단가)`, sec?'카드 인증 솔루션 450,000원':null, `유지보수 흑백 ${MAINT.bw}원 · 컬러 ${MAINT.cl}원/장 (가정)`, `월 출력비 ${won(bw*MAINT.bw+cl*MAINT.cl)}`].filter(Boolean)});
+  if(rent!==null) opts.push({k:'렌탈', tot:rent*N, mo:rent, li:[`월 ${won(RENT.fee)} (VAT 별도) · 흑백 ${plan[0].toLocaleString()} + 컬러 ${plan[1]}장 포함`, `초과 흑백 ${RENT.overBw}원 · 컬러 ${RENT.overCl}원/장`, `이 고객 월 청구 ${won(rent)}`, state.ctype==='관공서'?'관공서는 임차 입찰 공고로 진행':'초기 비용 0원']});
+  else opts.push({k:'렌탈', na:true, li:['흑백 A3 렌탈 시세는 이번 조사에서 확인 못 함','현장 견적으로 확인']});
+  const valid=opts.filter(o=>!o.na); const best=valid.reduce((a,b)=>a.tot<b.tot?a:b);
+  $('termtxt').textContent=(N/12)+'년 · '+N+'개월';
+  $('cost').innerHTML=opts.map(o=>o.na?`<div class="card na"><h3>${o.k}</h3><div class="big">—</div><ul>${o.li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:
+    `<div class="card ${o===best?'best':''}"><h3>${o.k}</h3><div class="big">${man(o.tot)} <small>/ ${N/12}년</small></div><div class="sub">월 평균 ${won(o.mo)}</div><ul>${o.li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+  let be='';
+  if(rent!==null){
+    // 구매 총액 = 렌탈 총액이 되는 흑백·컬러 장당 요금 배율 k (현재 유지보수 단가 × k)
+    const varNow=(bw*MAINT.bw+cl*MAINT.cl)*N, fix=proxy[1]+secCost, target=rent*N;
+    if(varNow>0){ const k=(target-fix)/varNow; be = k>0 ? `<br><b class="warn">손익분기</b>: 유지보수 장당 요금이 흑백 ${(MAINT.bw*k).toFixed(1)}원 · 컬러 ${(MAINT.cl*k).toFixed(0)}원 아래로 내려가면 구매가 유리` : `<br><b class="warn">손익분기</b>: 장비값만으로 렌탈 총액을 넘어 이 사용량에선 렌탈이 유리`; }
+  }
+  $('costsrc').innerHTML=be+'<br>장비 가격: 나라장터 쇼핑몰 다수공급자계약 단가 · 렌탈: 아정당 캐논 iR C3326 렌탈(월 60,000원, 2026-12-04) · 유지보수 장당 요금은 렌탈 초과 단가와 같다고 가정(가상)';
+
+  // 경쟁 비교
+  const lo=m.ppm-5, hi=m.ppm+5;
+  let rows=G2B.filter(r=>r.type===type && r.ppm>=lo && r.ppm<=hi);
+  if(!rows.some(r=>r.model===proxy[0].replace('imageRUNNER ADVANCE DX ','imageRUNNER ADVANCE DX '))){}
+  rows.sort((a,b)=>a.price/a.ppm-b.price/b.ppm);
+  const max=Math.max(...rows.map(r=>r.price));
+  const canonCnt=rows.filter(r=>r.brand==='Canon');
+  $('comp').innerHTML=`<tr><th>브랜드</th><th>모델</th><th class="num">속도</th><th class="num">조달 단가</th><th style="width:22%">가격 막대</th><th class="num">1ppm당 가격</th></tr>`+
+    rows.map(r=>`<tr class="${r.brand==='Canon'?'canon':''}"><td>${r.brand}</td><td>${r.model}</td><td class="num">${r.ppm}</td><td class="num">${won(r.price)}</td><td><div class="bar"><i style="width:${r.price/max*100}%"></i></div></td><td class="num">${won(r.price/r.ppm)}</td></tr>`).join('');
+
+  // 제안 요약
+  const cheapest=rows[0]; const crank=rows.findIndex(r=>r.brand==='Canon')+1;
+  const text=`[제안 대상] ${$('cname').value} · ${state.ctype} · ${people}명
+[현재 사용량] 월 흑백 ${bw.toLocaleString()}장 · 컬러 ${cl.toLocaleString()}장 · 스캔 ${scan.toLocaleString()}장
+[제안 장비] ${m.model} (${m.type} ${m.ppm}ppm, 스캔 ${m.scan_simplex}/${m.scan_duplex}ipm, 최대 급지 ${m.paper_max.toLocaleString()}매)
+[선정 이유] ${why.map(w=>w[1]).join(' / ')}
+[거래 조건] ${best.k} 추천 — ${N/12}년 총 ${man(best.tot)} (월 평균 ${won(best.mo)})${valid.length>1?` · 다른 안 대비 ${man(Math.abs(valid[0].tot-valid[1].tot))} 차이`:''}
+[경쟁 비교] 같은 급(${lo}~${hi}ppm ${type}) ${rows.length}개 제품 중 1ppm당 가격 캐논 ${crank}위 · 최저는 ${cheapest.brand} ${cheapest.model}
+[다음 단계] 현장 방문(기존 장비 카운터 · 설치 공간 · 네트워크) → 데모 출력 → 견적서`;
+  $('prop').textContent=text;
+  $('copy').onclick=()=>{navigator.clipboard.writeText(text); $('copy').textContent='복사됨';setTimeout(()=>$('copy').textContent='요약 복사',1200);};
+}
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');
+$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>load(PRESETS[+b.dataset.i]));
+['cname','people','bw','cl','scan','sec','mbw','mcl'].forEach(id=>$(id).addEventListener('input',calc));
+seg('ctype','ctype'); seg('term','term');
+load(PRESETS[0]);
+</script>
+</body>
+</html>
